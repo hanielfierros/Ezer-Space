@@ -1,0 +1,283 @@
+/* =============================================
+   EBEN EZER AVIATION - WEB V3
+   Premium Futuristic + Apple (minimal, elegant, generous whitespace)
+   Changes: Compact market widget + large modal, deep space + shooting stars bg (no suit),
+   30% satellite+Earth overlay, many new icons, expanded gallery, new Valores section,
+   Responsive fixes for 100% zoom desktop/mobile
+   All flat for GitHub Pages
+   ============================================= */
+
+:root {
+  --bg-deep: #02050a;
+  --bg-card: #0a0f1e;
+  --accent-cyan: #67f6ff;
+  --accent-orange: #f97316;
+  --accent-green: #22c55e;
+  --accent-red: #ef4444;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-strong: rgba(10, 15, 30, 0.78);
+}
+
+* { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+/* Futuristic / Display headings (Apple precision) */
+h1, h2, .heading-premium, .section-title {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+
+/* Glassmorphism */
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--glass-border);
+}
+.glass-strong {
+  background: var(--glass-strong);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid var(--glass-border);
+}
+.premium-card {
+  transition: transform 0.45s cubic-bezier(0.23, 1.0, 0.32, 1),
+              box-shadow 0.45s cubic-bezier(0.23, 1.0, 0.32, 1),
+              border-color 0.3s ease;
+  border: 1px solid var(--glass-border);
+}
+.premium-card:hover {
+  transform: translateY(-9px);
+  box-shadow: 0 30px 60px -15px rgb(0 0 0 / 0.45);
+  border-color: var(--accent-cyan);
+}
+
+/* Section + title accents */
+.section { scroll-margin-top: 88px; }
+.section-title { position: relative; display: inline-block; }
+.section-title:after {
+  content: ''; position: absolute; bottom: -13px; left: 0;
+  width: 58px; height: 2px; background: linear-gradient(to right, var(--accent-cyan), transparent);
+}
+
+/* Navbar */
+nav { transition: all 0.35s cubic-bezier(0.23, 1.0, 0.32, 1); }
+.nav-link { position: relative; transition: color 0.2s ease; }
+.nav-link:after {
+  content: ''; position: absolute; width: 0; height: 2px; bottom: -2px; left: 0;
+  background: var(--accent-cyan); transition: width 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.nav-link:hover:after, .nav-link.active:after { width: 100%; }
+
+/* Buttons */
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-cyan), #22d3ee);
+  color: #02050f; font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 18px -4px rgb(103 246 255 / 0.35); }
+.btn-secondary {
+  background: transparent; border: 1px solid var(--glass-border); color: var(--text-primary);
+  transition: all 0.3s ease;
+}
+.btn-secondary:hover { background: var(--glass); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+/* Dominius access button (special) */
+.dominius-btn {
+  background: rgba(249, 115, 22, 0.12);
+  border: 1px solid rgba(249, 115, 22, 0.35);
+  color: #f97316;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: all 0.25s cubic-bezier(0.23, 1.0, 0.32, 1);
+}
+.dominius-btn:hover {
+  background: rgba(249, 115, 22, 0.22);
+  border-color: #f97316;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* Entry Animation Overlay (max 4s) */
+#entry-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #000;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.3, 1);
+}
+#entry-overlay.fade-out { opacity: 0; pointer-events: none; }
+#earth-entry { display: block; }
+#entry-logo {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 82px; height: 82px; z-index: 10; opacity: 0.95;
+  filter: drop-shadow(0 10px 30px rgba(0,0,0,0.6));
+  transition: transform 0.6s ease;
+}
+.entry-text {
+  position: absolute; left: 50%; top: 62%; transform: translateX(-50%);
+  color: rgba(255,255,255,0.75); font-size: 11px; letter-spacing: 3.5px;
+  font-family: monospace; white-space: nowrap;
+}
+
+/* Starfield canvas */
+#bg-stars, #bg-meteors {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
+}
+#bg-meteors { z-index: -1; opacity: 0.85; }
+
+/* Static satellite + Earth overlay at 30% opacity */
+#satellite-layer {
+  position: fixed; inset: 0; z-index: -4; pointer-events: none;
+  background: url('satellite-earth-bg.jpg') center / cover no-repeat;
+  opacity: 0.30;
+  mix-blend-mode: luminosity;
+}
+
+/* Compact elegant Market Widget (small discreet panel) */
+.market-widget {
+  transition: all 0.3s cubic-bezier(0.23,1,0.32,1);
+  cursor: pointer;
+}
+.market-widget:hover {
+  border-color: var(--accent-cyan);
+  transform: translateY(-1px);
+}
+.market-mini {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+}
+.market-change.up { color: var(--accent-green); }
+.market-change.down { color: var(--accent-red); }
+
+/* Large Market Modal */
+#market-modal .modal-content { max-height: 88vh; }
+.market-full-table th, .market-full-table td {
+  padding: 10px 12px;
+  font-variant-numeric: tabular-nums;
+}
+.market-full-row {
+  transition: background .15s ease;
+}
+.market-full-row:hover { background: rgba(255,255,255,0.035); }
+
+/* Blog */
+.blog-card {
+  transition: transform 0.45s cubic-bezier(0.23,1,0.32,1), box-shadow .4s ease, border-color .3s;
+}
+.blog-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent-cyan);
+}
+.blog-modal {
+  animation: modalEnter 0.4s cubic-bezier(0.23, 1.0, 0.32, 1);
+}
+@keyframes modalEnter {
+  from { opacity: 0; transform: translateY(36px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.blog-body { font-size: 15.2px; line-height: 1.78; }
+.blog-body h3 { font-size: 1.05rem; margin-top: 1.6em; letter-spacing: -.01em; }
+.blog-body h4 { font-size: .95rem; margin-top: 1.35em; color: var(--accent-cyan); }
+.paper-meta { font-family: monospace; letter-spacing: 1px; }
+
+/* Activity cards + interactive polish */
+.activity-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(to right, var(--accent-cyan), var(--accent-orange));
+  transform: scaleX(0); transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.activity-card:hover::before { transform: scaleX(1); }
+
+/* Forms */
+input, select, textarea {
+  background: rgba(255,255,255,0.035);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--accent-cyan);
+  background: rgba(255,255,255,0.065);
+  box-shadow: 0 0 0 4px rgba(103, 246, 255, 0.08);
+}
+
+/* Gallery */
+.gallery-img {
+  transition: transform 0.55s cubic-bezier(0.23,1,0.32,1), box-shadow .35s ease;
+  cursor: pointer;
+}
+.gallery-img:hover {
+  transform: scale(1.012);
+  box-shadow: 0 25px 35px -8px rgb(0 0 0 / 0.3);
+}
+
+/* Lightbox */
+#lightbox { animation: fadeIn 0.2s ease forwards; }
+
+/* Footer */
+.footer-link { transition: color .2s ease; }
+.footer-link:hover { color: var(--accent-cyan); }
+
+/* Modals */
+.modal { animation: modalEnter 0.4s cubic-bezier(0.23, 1.0, 0.32, 1); }
+.modal-content { max-height: 86vh; overflow-y: auto; }
+.modal-content::-webkit-scrollbar { width: 6px; }
+.modal-content::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 20px; }
+
+/* Password modal specific */
+#dominius-modal input[type="password"] {
+  font-family: monospace; letter-spacing: 3px; font-size: 1.15rem;
+  text-align: center;
+}
+.error-shake { animation: shake 0.4s linear; }
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)}
+}
+
+/* Valores section */
+.valor-card {
+  transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+}
+.valor-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-cyan);
+}
+.valor-icon {
+  font-size: 1.65rem;
+  line-height: 1;
+}
+
+/* Responsive & 100% zoom fixes (desktop + mobile) */
+@media (max-width: 768px) {
+  .section-title { font-size: 2.15rem !important; }
+  #entry-logo { width: 68px; height: 68px; }
+  .hero h1 { font-size: 3.1rem !important; line-height: 1.0 !important; }
+  .market-widget { font-size: 0.8rem; }
+}
+
+/* Desktop at 100% zoom: tighter but still elegant */
+@media (min-width: 1280px) {
+  .max-w-7xl { max-width: 78rem; }
+}
+
+/* Apple-like fluidity extras */
+.glass, .premium-card, .blog-card, .valor-card { will-change: transform; }
+
+/* Subtle global grid */
+.bg-grid {
+  background-image: 
+    linear-gradient(rgba(103,246,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103,246,255,0.03) 1px, transparent 1px);
+  background-size: 42px 42px;
+  opacity: 0.5;
+}

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Eben Ezer Aviation — Laboratorio Aeroespacial e Innovación STEAM en el Centro de Ciencias de Sinaloa. EZER SPACE WORKSHOP, simulador de vuelo sobre aeronave real y programas de vanguardia. Cerrando la brecha entre saber y el hacer.">
+  <meta name="author" content="Eben Ezer Aviation S.A. de C.V.">
+  <title>Eben Ezer Aviation • Laboratorio Aeroespacial STEAM | Centro de Ciencias de Sinaloa</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="eea-logo.png">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+    .font-display { font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; }
+    .nav-active { color:#67f6ff; position:relative; }
+    .nav-active:after { content:''; position:absolute; bottom:-2px; left:0; width:100%; height:2px; background:#67f6ff; }
+  </style>
+</head>
+<body class="bg-[#02050a] text-slate-100 antialiased selection:bg-[#67f6ff] selection:text-[#02050a]">
+
+  <!-- BG LAYERS: Deep space + shooting stars + 30% satellite Earth -->
+  <canvas id="bg-stars"></canvas>
+  <canvas id="bg-meteors"></canvas>
+  <div id="satellite-layer"></div>
+
+  <!-- ENTRY ANIMATION (4s max, earth + small centered logo) -->
+  <div id="entry-overlay">
+    <canvas id="earth-entry" class="w-[min(82vw,620px)] h-[min(82vw,620px)] max-w-[620px] max-h-[620px]"></canvas>
+    <img id="entry-logo" src="eea-logo.png" alt="Eben Ezer Aviation">
+    <div class="entry-text">EBEN EZER AVIATION • 2026</div>
+  </div>
+
+  <!-- NAVBAR (logo prominent, Dominius intact) -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 glass transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex items-center justify-between h-20">
+        <a href="#hero" class="flex items-center gap-3 group">
+          <img src="eea-logo.png" alt="EEA Logo" class="h-9 w-9 object-contain transition-transform group-hover:scale-105">
+          <div>
+            <div class="font-semibold tracking-[-0.6px] text-xl">EBEN EZER</div>
+            <div class="text-[9px] text-[#67f6ff] font-mono -mt-1 tracking-[2.5px]">AVIATION</div>
+          </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-x-7 text-sm font-medium">
+          <a href="#sobre-nosotros" class="nav-link text-slate-300 hover:text-white">Sobre Nosotros</a>
+          <a href="#valores" class="nav-link text-slate-300 hover:text-white">Valores</a>
+          <a href="#mercado" class="nav-link text-slate-300 hover:text-white">Mercado</a>
+          <a href="#actividades" class="nav-link text-slate-300 hover:text-white">Actividades</a>
+          <a href="#proyectos" class="nav-link text-slate-300 hover:text-white">Proyectos</a>
+          <a href="#blog" class="nav-link text-slate-300 hover:text-white">Blog</a>
+          <a href="#galeria" class="nav-link text-slate-300 hover:text-white">Galería</a>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <a id="dominius-btn" href="#" class="dominius-btn hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2 rounded-2xl text-xs font-semibold tracking-[0.6px]">
+            <span>🛰️</span><span>HABLAR CON DOMINIUS</span>
+          </a>
+          <a href="#contacto" class="hidden md:inline-flex items-center justify-center px-6 py-2.5 text-xs font-semibold rounded-2xl border border-white/20 hover:border-[#67f6ff] hover:text-[#67f6ff] transition-all active:scale-[0.985]">CONTÁCTANOS</a>
+          <button id="mobile-toggle" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-2xl border border-white/10 text-white/70 hover:text-white hover:border-white/30 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#02050a]">
+      <div class="px-6 py-8 flex flex-col gap-y-5 text-base font-medium">
+        <a href="#sobre-nosotros" class="nav-link py-1 text-slate-200">Sobre Nosotros</a>
+        <a href="#valores" class="nav-link py-1 text-slate-200">Nuestros Valores</a>
+        <a href="#mercado" class="nav-link py-1 text-slate-200">Mercado Aeroespacial</a>
+        <a href="#actividades" class="nav-link py-1 text-slate-200">Actividades STEAM</a>
+        <a href="#proyectos" class="nav-link py-1 text-slate-200">Proyectos</a>
+        <a href="#blog" class="nav-link py-1 text-slate-200">Blog Científico</a>
+        <a href="#galeria" class="nav-link py-1 text-slate-200">Galería</a>
+        <a href="#contacto" class="nav-link py-1 text-slate-200">Contacto</a>
+        <div class="pt-3 border-t border-white/10">
+          <a id="dominius-btn-mobile" href="#" class="dominius-btn w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl text-sm font-semibold">🛰️ HABLAR CON DOMINIUS</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO (kept + icons) -->
+  <section id="hero" class="relative min-h-[100dvh] flex items-center justify-center pt-20 overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(#1e2937_0.6px,transparent_1px)] bg-[length:4px_4px] opacity-40 z-10"></div>
+    <div class="relative z-30 max-w-5xl mx-auto px-6 text-center">
+      <div class="flex justify-center mb-6">
+        <div class="inline-flex items-center gap-3 px-4 py-1 rounded-full border border-white/20 bg-white/5">
+          <img src="eea-logo.png" alt="EEA" class="h-6 w-6"><span class="text-xs tracking-[3px] font-mono text-[#67f6ff]">DEPARTAMENTO DE INGENIERÍA AERONÁUTICA APLICADA</span>
+        </div>
+      </div>
+      <h1 class="text-6xl md:text-7xl lg:text-[82px] leading-[0.92] font-semibold tracking-[-4.4px] mb-4">
+        EBEN EZER<br>AVIATION <span class="text-4xl align-super">🚀</span>
+      </h1>
+      <p class="max-w-2xl mx-auto text-2xl md:text-3xl font-light tracking-tight text-slate-200 mb-6">Laboratorio Aeroespacial e Innovación STEAM</p>
+
+      <div class="max-w-xl mx-auto">
+        <div class="space-y-1 mb-10">
+          <div class="text-[#67f6ff] text-xl md:text-2xl font-semibold tracking-[-0.3px]">“Cerrando la brecha entre saber y el hacer”</div>
+          <div class="text-white/75 text-lg tracking-tight">“A la altura de nuestra identidad — Ingeniería Aeronáutica” 🛸</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#actividades" class="btn-primary inline-flex items-center justify-center px-10 py-4 rounded-2xl text-base font-semibold w-full sm:w-auto shadow-xl shadow-black/50">🚀 EXPLORAR EL TALLER EZER SPACE</a>
+        <a href="#mercado" class="inline-flex items-center justify-center gap-2 px-9 py-4 rounded-2xl border border-white/25 hover:bg-white/5 text-sm font-semibold transition w-full sm:w-auto">📈 VER MERCADO EN VIVO</a>
+      </div>
+
+      <div class="mt-16 flex justify-center">
+        <div onclick="document.getElementById('sobre-nosotros').scrollIntoView({behavior:'smooth'})" class="cursor-pointer flex flex-col items-center text-xs tracking-[2px] text-white/50 hover:text-white/80 transition">
+          <span>SCROLL PARA DESCUBRIR</span>
+          <svg class="w-4 h-4 mt-1.5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOBRE NOSOTROS (kept, added a couple icons) -->
+  <section id="sobre-nosotros" class="section max-w-7xl mx-auto px-6 pt-20 pb-24">
+    <div class="grid lg:grid-cols-12 gap-x-12 items-start">
+      <div class="lg:col-span-5">
+        <div class="uppercase tracking-[3px] text-xs font-semibold text-[#67f6ff] mb-3">DESDE 2013 • CENTRO DE CIENCIAS DE SINALOA</div>
+        <h2 class="section-title text-6xl font-semibold tracking-[-2.6px] leading-none mb-8">A la altura de<br>nuestra identidad. 🌍</h2>
+        <div class="glass rounded-3xl p-8 mb-8 text-[15px] leading-relaxed">
+          <p class="text-slate-300">Eben Ezer Aviation propone establecer dentro del <span class="font-medium text-white">Centro de Ciencias de Sinaloa</span> un Laboratorio de Innovación STEAM y Aeroespacial de acceso público que desarrolle competencias tecnológicas avanzadas en niños y jóvenes sinaloenses.</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div><div class="text-5xl font-semibold tabular-nums" id="stat-years">13</div><div class="text-xs tracking-widest text-[#67f6ff]">AÑOS DE EXPERIENCIA</div></div>
+          <div class="h-9 w-px bg-white/15"></div>
+          <div><div class="text-sm text-slate-400">Director del proyecto</div><div class="font-semibold text-xl">MBA Ing. Haniel Fierros 👨‍🚀</div></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 mt-12 lg:mt-2">
+        <div class="mb-9">
+          <div class="text-[#67f6ff] text-xs tracking-[3px] font-medium mb-3">EXPERIENCIA EMPRESARIAL CERTIFICADA ✈️</div>
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div class="premium-card glass rounded-2xl p-5">Capacitación y adiestramiento aeronáutico</div>
+            <div class="premium-card glass rounded-2xl p-5">Construcción y certificación de simuladores de vuelo 🛠️</div>
+            <div class="premium-card glass rounded-2xl p-5">Desarrollo de proyectos de ingeniería aeroespacial</div>
+            <div class="premium-card glass rounded-2xl p-5">Certificaciones ante la AFAC</div>
+            <div class="premium-card glass rounded-2xl p-5">Dirección de practicantes de ing. mecatrónica</div>
+            <div class="premium-card glass rounded-2xl p-5">Creación y certificación de centros de capacitación AFAC</div>
+          </div>
+        </div>
+        <div class="glass rounded-3xl p-8 border border-white/10">
+          <div class="flex flex-col md:flex-row gap-8">
+            <div class="flex-1">
+              <div class="uppercase text-xs font-semibold tracking-widest text-[#67f6ff] mb-1">DIRECTOR DEL PROYECTO</div>
+              <div class="text-3xl font-semibold tracking-tight">MBA Ing. Haniel Fierros</div>
+              <div class="text-sm text-slate-400 mt-0.5">Departamento de Ingeniería Aeronáutica Aplicada</div>
+            </div>
+            <div class="flex-1 text-sm space-y-1 text-slate-300">
+              <div class="flex items-center gap-3"><span class="text-[#67f6ff] font-mono text-[10px] w-5">TLC</span> Técnico en Telecomunicaciones</div>
+              <div class="flex items-center gap-3"><span class="text-[#67f6ff] font-mono text-[10px] w-5">ING AER</span> Ingeniero Aeronáutico — Especialidad en Operaciones</div>
+              <div class="flex items-center gap-3"><span class="text-[#67f6ff] font-mono text-[10px] w-5">PILOT</span> Piloto Aviador certificado ✈️</div>
+              <div class="flex items-center gap-3"><span class="text-[#67f6ff] font-mono text-[10px] w-5">INST</span> Instructor certificado por la AFAC</div>
+              <div class="flex items-center gap-3"><span class="text-[#67f6ff] font-mono text-[10px] w-5">LIC AFAC</span> Licencia Federal de Oficial de Operaciones Aeronáuticas</div>
+              <div class="flex items-center gap-3"><span class="text-[#67f6ff] font-mono text-[10px] w-5">MBA</span> Maestría con especialidad en Finanzas</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-px bg-white/10 rounded-3xl overflow-hidden">
+      <div class="bg-[#0a0f1e] p-8"><div class="text-5xl font-semibold tabular-nums" id="stat-jobs">72,000</div><div class="mt-1 text-xs uppercase tracking-widest text-slate-400">Empleos directos en el sector aeroespacial mexicano (2024)</div></div>
+      <div class="bg-[#0a0f1e] p-8"><div class="text-5xl font-semibold tabular-nums" id="stat-growth">14<span class="text-3xl align-super">%</span></div><div class="mt-1 text-xs uppercase tracking-widest text-slate-400">Crecimiento anual promedio del sector en la última década</div></div>
+      <div class="bg-[#0a0f1e] p-8"><div class="text-5xl font-semibold tabular-nums">400+</div><div class="mt-1 text-xs uppercase tracking-widest text-slate-400">Empresas aeroespaciales en México</div></div>
+      <div class="bg-[#0a0f1e] p-8"><div class="text-5xl font-semibold tabular-nums" id="stat-activities">5</div><div class="mt-1 text-xs uppercase tracking-widest text-slate-400">Actividades prácticas del EZER SPACE WORKSHOP</div></div>
+    </div>
+  </section>
+
+  <!-- NUEVA SECCIÓN: NUESTROS VALORES Y FUNDAMENTOS (elegant, motivational, lots of icons) -->
+  <section id="valores" class="section max-w-7xl mx-auto px-6 py-20">
+    <div class="text-center mb-10">
+      <div class="text-[#67f6ff] text-xs tracking-[3px] mb-2">MISIÓN • VISIÓN • VALORES</div>
+      <h2 class="section-title text-6xl font-semibold tracking-[-2.4px]">Nuestros Valores y Fundamentos</h2>
+      <p class="max-w-2xl mx-auto mt-3 text-lg text-slate-300">La base que guía cada programa, cada estudiante y cada proyecto de Eben Ezer Aviation.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="valor-card glass rounded-3xl p-7 border border-white/10">
+        <div class="valor-icon mb-3">🚀</div>
+        <div class="font-semibold text-xl tracking-tight">Excelencia e Innovación</div>
+        <p class="mt-3 text-sm text-slate-300">Buscamos la más alta calidad en cada simulador, cada clase y cada lanzamiento. Innovamos continuamente para acercar la tecnología aeroespacial real a los jóvenes.</p>
+      </div>
+      <div class="valor-card glass rounded-3xl p-7 border border-white/10">
+        <div class="valor-icon mb-3">🧪</div>
+        <div class="font-semibold text-xl tracking-tight">Educación STEAM Accesible</div>
+        <p class="mt-3 text-sm text-slate-300">Cerramos la brecha entre el saber teórico y el hacer práctico. Ofrecemos experiencias de clase mundial sin importar el origen socioeconómico de los participantes.</p>
+      </div>
+      <div class="valor-card glass rounded-3xl p-7 border border-white/10">
+        <div class="valor-icon mb-3">🌍</div>
+        <div class="font-semibold text-xl tracking-tight">Sostenibilidad y Responsabilidad</div>
+        <p class="mt-3 text-sm text-slate-300">Utilizamos materiales reciclados en cohetes y modelos. Formamos ciudadanos conscientes del impacto ambiental de la tecnología aeroespacial.</p>
+      </div>
+      <div class="valor-card glass rounded-3xl p-7 border border-white/10">
+        <div class="valor-icon mb-3">🤝</div>
+        <div class="font-semibold text-xl tracking-tight">Colaboración y Vinculación</div>
+        <p class="mt-3 text-sm text-slate-300">Trabajamos de la mano con el Centro de Ciencias de Sinaloa, AFAC, FEMIA, NASA y la industria para crear un ecosistema real de oportunidades.</p>
+      </div>
+      <div class="valor-card glass rounded-3xl p-7 border border-white/10">
+        <div class="valor-icon mb-3">👨‍🚀</div>
+        <div class="font-semibold text-xl tracking-tight">Pasión por el Espacio y la Aviación</div>
+        <p class="mt-3 text-sm text-slate-300">Inspiramos vocaciones tempranas. Cada niño que toca un simulador o lanza un cohete lleva consigo la emoción de explorar lo desconocido.</p>
+      </div>
+      <div class="valor-card glass rounded-3xl p-7 border border-white/10">
+        <div class="valor-icon mb-3">📡</div>
+        <div class="font-semibold text-xl tracking-tight">Sinaloa 2030 — Semillero de Talento</div>
+        <p class="mt-3 text-sm text-slate-300">Posicionamos a la región como referente nacional en educación aeroespacial temprana, formando el capital humano que la industria mexicana necesita.</p>
+      </div>
+    </div>
+
+    <div class="mt-9 glass-strong rounded-3xl p-8 border border-white/10 text-center">
+      <div class="text-sm text-[#67f6ff] tracking-wider">NUESTRA MISIÓN</div>
+      <p class="mt-2 text-lg">Introducir a adolescentes en el campo de las disciplinas STEAM y la industria aeroespacial mediante experiencias teórico-prácticas que fomenten la orientación vocacional y el pensamiento crítico.</p>
+      <div class="mt-4 text-sm text-[#67f6ff] tracking-wider">NUESTRA VISIÓN</div>
+      <p class="mt-2 text-lg">Convertir al Centro de Ciencias de Sinaloa en un referente nacional de innovación y educación aeroespacial, alineado con el crecimiento del 14% anual del sector en México.</p>
+    </div>
+  </section>
+
+  <!-- MERCADO: COMPACT WIDGET (small & elegant) + triggers large modal -->
+  <section id="mercado" class="section bg-[#0a0f1e] py-20 border-y border-white/10">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-6 gap-y-4">
+        <div>
+          <div class="text-[#67f6ff] font-mono text-xs tracking-[3px]">EN TIEMPO REAL • SIMULADO PROFESIONAL</div>
+          <h2 class="section-title text-6xl font-semibold tracking-[-2.6px]">Mercado Aeroespacial</h2>
+        </div>
+        <p class="max-w-sm text-slate-300 text-sm">Panel discreto de los principales índices del sector. Haz clic para ver el detalle completo.</p>
+      </div>
+
+      <!-- COMPACT ELEGANT WIDGET -->
+      <div id="market-widget" class="market-widget glass-strong rounded-3xl border border-white/10 p-5 max-w-[980px] mx-auto text-sm"></div>
+      <div class="text-center mt-3 text-[10px] text-[#94a3b8]">15+ índices • Actualización continua • Clic para abrir panel completo</div>
+    </div>
+  </section>
+
+  <!-- LARGE MARKET MODAL (popup detail) -->
+  <div id="market-modal" class="hidden fixed inset-0 z-[150] items-center justify-center bg-black/90 p-4">
+    <div class="glass-strong w-full max-w-[1040px] rounded-3xl border border-white/10 overflow-hidden">
+      <div class="flex items-center justify-between px-8 pt-6 pb-4 border-b border-white/10">
+        <div>
+          <div class="uppercase tracking-[2px] text-xs text-[#67f6ff]">ÍNDICES AEROESPACIALES EN VIVO</div>
+          <div class="text-2xl font-semibold">Panel Completo — 15+ Empresas</div>
+        </div>
+        <button id="market-close" class="text-3xl leading-none text-white/60 hover:text-white">×</button>
+      </div>
+      <div id="market-modal-body" class="p-8 text-sm"></div>
+      <div class="px-8 py-5 bg-black/40 border-t border-white/10 text-xs text-[#94a3b8]">Datos simulados con fines educativos. No constituye asesoría financiera.</div>
+    </div>
+  </div>
+
+  <!-- ACTIVIDADES (kept + added icons) -->
+  <section id="actividades" class="section max-w-7xl mx-auto px-6 py-20">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between mb-12 gap-y-4">
+      <div>
+        <div class="text-[#67f6ff] font-mono text-xs tracking-[3px]">EZER SPACE WORKSHOP 🛠️</div>
+        <h2 class="section-title text-6xl font-semibold tracking-[-2.6px]">Actividades y Programas STEAM</h2>
+      </div>
+      <p class="max-w-md text-slate-300">250 minutos de aprendizaje activo basado en proyectos reales. Cinco actividades secuenciales.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div class="activity-card premium-card glass rounded-3xl p-6 flex flex-col group">
+        <div class="text-[10px] font-mono tracking-[1.5px] text-[#67f6ff]">ACTIVIDAD 01 • 90 MIN</div>
+        <h3 class="mt-4 text-2xl font-semibold tracking-tight leading-none">Introducción a las Ciencias Aeroespaciales 📡</h3>
+        <p class="mt-auto pt-8 text-sm text-slate-300 line-clamp-3">Documental “Legends of Flight”, lenguaje aeronáutico en inglés y retroalimentación guiada.</p>
+        <button data-activity="actividad-1" class="mt-6 text-sm font-semibold flex items-center gap-2 text-[#67f6ff] group-hover:gap-3 transition-all">VER DETALLES →</button>
+      </div>
+      <div class="activity-card premium-card glass rounded-3xl p-6 flex flex-col group">
+        <div class="text-[10px] font-mono tracking-[1.5px] text-[#67f6ff]">ACTIVIDAD 02 • 60 MIN</div>
+        <h3 class="mt-4 text-2xl font-semibold tracking-tight leading-none">Construcción de Aeronave a Escala 🛩️</h3>
+        <p class="mt-auto pt-8 text-sm text-slate-300 line-clamp-3">Modelos con plantillas impresas. Teoría simultánea de fuselaje, alas, empenaje y cuatro fuerzas del vuelo.</p>
+        <button data-activity="actividad-2" class="mt-6 text-sm font-semibold flex items-center gap-2 text-[#67f6ff] group-hover:gap-3 transition-all">VER DETALLES →</button>
+      </div>
+      <div class="activity-card premium-card glass rounded-3xl p-6 flex flex-col group">
+        <div class="text-[10px] font-mono tracking-[1.5px] text-[#67f6ff]">ACTIVIDAD 03 • 30 MIN</div>
+        <h3 class="mt-4 text-2xl font-semibold tracking-tight leading-none">Principios de Vuelo con Aviones de Papel ✈️</h3>
+        <p class="mt-auto pt-8 text-sm text-slate-300 line-clamp-3">Dos modelos optimizados (distancia vs velocidad). Pruebas de vuelo + análisis comparativo con teoría.</p>
+        <button data-activity="actividad-3" class="mt-6 text-sm font-semibold flex items-center gap-2 text-[#67f6ff] group-hover:gap-3 transition-all">VER DETALLES →</button>
+      </div>
+      <div class="activity-card premium-card glass rounded-3xl p-6 flex flex-col group">
+        <div class="text-[10px] font-mono tracking-[1.5px] text-[#67f6ff]">ACTIVIDAD 04 • 30 MIN</div>
+        <h3 class="mt-4 text-2xl font-semibold tracking-tight leading-none">Construcción de Cohete Artemis 🛰️</h3>
+        <p class="mt-auto pt-8 text-sm text-slate-300 line-clamp-3">Modelo a escala de la nave Artemis. Tercera ley de Newton, estabilidad y diseño de propulsión.</p>
+        <button data-activity="actividad-4" class="mt-6 text-sm font-semibold flex items-center gap-2 text-[#67f6ff] group-hover:gap-3 transition-all">VER DETALLES →</button>
+      </div>
+      <div class="activity-card premium-card glass rounded-3xl p-6 flex flex-col group">
+        <div class="text-[10px] font-mono tracking-[1.5px] text-[#67f6ff]">ACTIVIDAD 05 • 40 MIN</div>
+        <h3 class="mt-4 text-2xl font-semibold tracking-tight leading-none">Lanzamiento de Cohetes Experimentales 🌌</h3>
+        <p class="mt-auto pt-8 text-sm text-slate-300 line-clamp-3">Cohete químico (reciclado) + cohete de combustible sólido (PVC). Análisis comparativo y sostenibilidad.</p>
+        <button data-activity="actividad-5" class="mt-6 text-sm font-semibold flex items-center gap-2 text-[#67f6ff] group-hover:gap-3 transition-all">VER DETALLES →</button>
+      </div>
+    </div>
+
+    <div class="mt-12">
+      <div class="text-xs tracking-widest text-[#67f6ff] font-medium mb-4">PROGRAMAS DEL LABORATORIO DE INNOVACIÓN 🔬</div>
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="premium-card glass p-7 rounded-3xl"><div class="font-semibold text-xl tracking-tight mb-2">Simulador de Vuelo Real</div><p class="text-sm text-slate-300">Construcción, sensorización y programación de simulador instalado en aeronave real — proyecto emblemático único en México.</p></div>
+        <div class="premium-card glass p-7 rounded-3xl"><div class="font-semibold text-xl tracking-tight mb-2">Robótica &amp; Automatización + IA Aplicada 🤖</div><p class="text-sm text-slate-300">Proyectos hands-on de robótica, sensores, automatización, cohetería e IoT con hardware real.</p></div>
+        <div class="premium-card glass p-7 rounded-3xl"><div class="font-semibold text-xl tracking-tight mb-2">STEAM Avanzado</div><p class="text-sm text-slate-300">Electrónica, impresión 3D, IoT e ingeniería aplicada con enfoque en proyectos reales de alto impacto.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROYECTOS (kept + icons) -->
+  <section id="proyectos" class="section max-w-7xl mx-auto px-6 py-20">
+    <div class="mb-11">
+      <div class="uppercase text-[#67f6ff] tracking-[3px] text-xs">PROYECTO EMBLEMÁTICO 🛰️</div>
+      <h2 class="section-title text-6xl font-semibold tracking-[-2.6px]">El primer simulador de vuelo educativo desarrollado localmente en Sinaloa</h2>
+      <p class="max-w-2xl mt-3 text-lg text-slate-300">Instalado sobre una aeronave real. Sensorización, programación y certificación educativa.</p>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="premium-card glass rounded-3xl p-9">
+        <div class="uppercase font-mono text-xs text-[#67f6ff] mb-4">TRANSFORMACIÓN REAL DE AERONAVES</div>
+        <h3 class="text-4xl tracking-[-1.5px] font-semibold leading-none">De cabina de pasajeros a simulador certificado ✈️</h3>
+        <ul class="mt-9 space-y-4 text-[15px]">
+          <li class="flex gap-4"><span class="font-mono text-[#67f6ff] w-6">•</span> Cabina MD-80 transformada en simulador de entrenamiento</li>
+          <li class="flex gap-4"><span class="font-mono text-[#67f6ff] w-6">•</span> Simulador DC-9 terminado y certificado para adiestramiento de pilotos</li>
+          <li class="flex gap-4"><span class="font-mono text-[#67f6ff] w-6">•</span> Cabina Metroliner SA 227 → Simulador de vuelo certificado</li>
+          <li class="flex gap-4"><span class="font-mono text-[#67f6ff] w-6">•</span> BATD y AATD construidos y certificados ante la AFAC</li>
+          <li class="flex gap-4"><span class="font-mono text-[#67f6ff] w-6">•</span> Prácticas de aerodinámica y procedimientos de emergencia en aeronaves reales (Boeing 737, Cessna 172)</li>
+        </ul>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div class="premium-card overflow-hidden rounded-3xl bg-black/50">
+          <img src="https://images.nasa.gov/assets/iss042e131155.jpg" alt="Simulador de vuelo" class="w-full h-52 object-cover">
+          <div class="p-6"><div class="font-medium">Simulador certificado BATD / AATD</div><div class="text-xs text-slate-400 mt-px">Entrenamiento real de pilotos</div></div>
+        </div>
+        <div class="premium-card overflow-hidden rounded-3xl bg-black/50">
+          <img src="steam-rockets-kids.jpg" alt="Niños construyendo cohetes" class="w-full h-52 object-cover">
+          <div class="p-6"><div class="font-medium">Proyecto de ingeniería aeroespacial</div><div class="text-xs text-slate-400 mt-px">Construcción y sensorización de simuladores</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFERENCIAS / TUTORIAS / CONVENIOS kept (with a few icons added) -->
+  <section id="conferencias" class="section max-w-7xl mx-auto px-6 pb-20">
+    <div class="glass rounded-3xl p-10 md:p-14 border border-white/10">
+      <div class="grid md:grid-cols-12 gap-x-10 items-center">
+        <div class="md:col-span-7">
+          <div class="text-xs font-mono tracking-widest text-[#67f6ff]">VINCULACIÓN CON INDUSTRIA Y ACADEMIA</div>
+          <h2 class="mt-3 text-5xl font-semibold tracking-[-1.5px] leading-none">Conferencias y Pláticas 🎤</h2>
+          <p class="mt-5 text-lg text-slate-300">Exposiciones inspiradas en modelos internacionales de Space Camp y educación aeroespacial.</p>
+          <div class="mt-9">
+            <div class="premium-card bg-black/30 border border-white/10 rounded-2xl p-7">
+              <div class="font-semibold text-2xl">“La Inteligencia Artificial en la Educación” 🤖</div>
+              <div class="text-sm mt-1 text-[#67f6ff]">Un Desafío Inaplazable para Docentes e Instituciones Académicas</div>
+              <p class="mt-4 text-sm leading-relaxed">Presentación especializada del Departamento de Ingeniería Aeronáutica Aplicada...</p>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-5 mt-9 md:mt-0">
+          <div class="space-y-4 text-sm">
+            <div class="flex gap-4 items-start"><span class="text-[#67f6ff] font-mono text-lg mt-px">01</span> <span>Retos tecnológicos y certificaciones inspiradas en Space Camp</span></div>
+            <div class="flex gap-4 items-start"><span class="text-[#67f6ff] font-mono text-lg mt-px">02</span> <span>Orientación vocacional hacia carreras aeroespaciales</span></div>
+            <div class="flex gap-4 items-start"><span class="text-[#67f6ff] font-mono text-lg mt-px">03</span> <span>Exposiciones y actividades de vinculación con la industria</span></div>
+            <div class="flex gap-4 items-start"><span class="text-[#67f6ff] font-mono text-lg mt-px">04</span> <span>Desarrollo de herramientas pedagógicas especializadas</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tutorias" class="section max-w-7xl mx-auto px-6 pb-20">
+    <h2 class="section-title text-6xl font-semibold tracking-[-2.5px] mb-8">Tutorías y Formación 👨‍🏫</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="premium-card glass p-9 rounded-3xl">
+        <div class="text-[#67f6ff] text-xs font-medium tracking-widest">DIRECCIÓN DE TALENTO</div>
+        <div class="text-[28px] leading-none tracking-tight font-semibold mt-3">Supervisión de practicantes universitarios</div>
+        <p class="mt-5 text-slate-300">Formación y supervisión de practicantes de ingeniería mecatrónica en proyectos de impacto institucional real dentro del laboratorio.</p>
+        <div class="mt-8 text-sm font-medium">Incluye:</div>
+        <ul class="mt-2 text-sm text-slate-300 space-y-1"><li>• Dirección integral de proyectos</li><li>• Desarrollo de herramientas educativas</li><li>• Aportación de equipamiento y recursos técnicos</li></ul>
+      </div>
+      <div class="premium-card glass p-9 rounded-3xl">
+        <div class="text-[#67f6ff] text-xs font-medium tracking-widest">CAPACITACIÓN CERTIFICADA</div>
+        <div class="text-[28px] leading-none tracking-tight font-semibold mt-3">Programas AFAC y adiestramiento aeronáutico</div>
+        <p class="mt-5 text-slate-300">Programas educativos especializados y certificados por la Agencia Federal de Aviación Civil.</p>
+        <div class="mt-9"><a href="#contacto" class="btn-secondary inline-block px-7 py-3 text-sm rounded-2xl">Solicitar información sobre tutorías</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="convenios" class="section bg-[#0a0f1e] border-y border-white/10 py-20">
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="section-title text-6xl font-semibold tracking-[-2.5px]">Convenios e Instituciones 🤝</h2>
+      <div class="mt-10 grid md:grid-cols-12 gap-6">
+        <div class="md:col-span-5">
+          <div class="glass p-9 rounded-3xl h-full">
+            <div class="font-semibold text-3xl tracking-tight">Centro de Ciencias de Sinaloa</div>
+            <p class="mt-5 text-lg">Colaboración estratégica para la implementación del Laboratorio Aeroespacial e Innovación STEAM de acceso público.</p>
+            <div class="mt-8 text-xs uppercase tracking-widest text-[#67f6ff]">Solicitamos al CCS</div>
+            <ul class="mt-3 text-sm space-y-[5px]"><li>Espacio físico dentro del Centro de Ciencias</li><li>Inversión inicial para materiales y equipamiento</li><li>Integración con talleres y programas existentes</li><li>Autorización para proyectos institucionales</li></ul>
+          </div>
+        </div>
+        <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="premium-card glass p-8 rounded-3xl"><div class="text-sm text-[#67f6ff]">AFAC — Agencia Federal de Aviación Civil</div><div class="font-semibold mt-2">Certificaciones oficiales y programas acreditados de capacitación aeronáutica.</div></div>
+          <div class="premium-card glass p-8 rounded-3xl"><div class="text-sm text-[#67f6ff]">INDUSTRIA AEROESPACIAL MEXICANA</div><div class="font-semibold mt-2">Vinculación con clústeres nacionales e inversión extranjera directa (Bombardier, Safran, Honeywell, GE).</div></div>
+          <div class="premium-card glass p-8 rounded-3xl col-span-full sm:col-span-2">
+            <div class="flex flex-wrap items-center gap-x-10 gap-y-4 text-sm">
+              <div><span class="text-[#67f6ff]">NASA</span> — Beginner’s Guide to Aeronautics • Artemis Program</div>
+              <div><span class="text-[#67f6ff]">Space Camp</span> — Modelos internacionales de educación aeroespacial</div>
+              <div><span class="text-[#67f6ff]">FEMIA</span> — Federación Mexicana de la Industria Aeroespacial</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG (kept, 5 papers) -->
+  <section id="blog" class="section max-w-7xl mx-auto px-6 py-20">
+    <div class="flex items-end justify-between mb-9">
+      <div>
+        <div class="text-[#67f6ff] text-xs tracking-[3px]">EEEI • PUBLICACIONES CIENTÍFICAS</div>
+        <h2 class="section-title text-6xl font-semibold tracking-[-2.5px]">Blog</h2>
+      </div>
+      <div class="hidden md:block text-sm text-slate-400">Artículos en formato paper académico • Totalmente interactivos</div>
+    </div>
+    <div id="blog-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    <div class="mt-8 text-center text-xs text-[#94a3b8]">Todos los artículos son actualizables fácilmente desde el array JavaScript en main.js</div>
+  </section>
+
+  <!-- GALERÍA EXPANDIDA con muchas más fotos de alta calidad (kids Space Camp, STEAM, cohetes, clases) -->
+  <section id="galeria" class="section max-w-7xl mx-auto px-6 py-20">
+    <div class="flex items-end justify-between mb-8">
+      <div>
+        <div class="text-[#67f6ff] text-xs tracking-[3px]">IMPACTO VISUAL 🚀</div>
+        <h2 class="section-title text-6xl font-semibold tracking-[-2.4px]">Galería</h2>
+      </div>
+      <div class="hidden md:block text-sm text-slate-400">Haz clic en cualquier imagen para ampliar — más de 12 fotos reales y de talleres</div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+      <!-- Local high quality generated -->
+      <img src="steam-rockets-kids.jpg" data-caption="Niños construyendo cohetes en taller STEAM — Eben Ezer Aviation" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="Kids building rockets">
+      <img src="spacecamp-kids.jpg" data-caption="Niños en Space Camp inspirado en NASA" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="Space Camp kids">
+      <img src="steam-aero-kids.jpg" data-caption="Clase práctica de aerodinámica con aviones de papel" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="Aerodynamics class">
+      <img src="steam-launch-kids.jpg" data-caption="Lanzamiento de cohetes experimentales por estudiantes" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="Rocket launch kids">
+      <img src="satellite-earth-bg.jpg" data-caption="Satélite en órbita con la Tierra de fondo (NASA style)" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="Satellite Earth">
+
+      <!-- Reliable external NASA / public high quality -->
+      <img src="https://images.nasa.gov/assets/iss042e131155.jpg" data-caption="ISS — Exploración Aeroespacial (NASA)" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="ISS">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Artemis_I_-_The_Moon_and_Earth_from_the_Orion_spacecraft_%28cropped%29.jpg/1280px-Artemis_I_-_The_Moon_and_Earth_from_the_Orion_spacecraft_%28cropped%29.jpg" data-caption="Artemis I — Tierra desde el espacio (NASA)" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="Artemis">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/STS-114_launch.jpg/1280px-STS-114_launch.jpg" data-caption="Lanzamiento de transbordador — Historia NASA" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="STS Launch">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Orion_spacecraft_%28cropped%29.jpg/1280px-Orion_spacecraft_%28cropped%29.jpg" data-caption="Nave Orion — Programa Artemis (NASA)" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="Orion">
+      <img src="https://images.nasa.gov/assets/2017-04-27-iss050e066887~orig.jpg" data-caption="Centro de control de misión (NASA)" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="Mission Control">
+      <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1200" data-caption="Estudiantes en programa STEAM inspirado en espacio" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="STEAM students">
+      <img src="https://images.unsplash.com/photo-1614728263952-84ea256f9679?w=1200" data-caption="Laboratorio de ingeniería aplicada y robótica" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="Applied lab">
+      <img src="https://images.unsplash.com/photo-1517976487492-5750f3195933?w=1200" data-caption="Cohete en preparación — talleres educativos" class="gallery-img rounded-2xl w-full aspect-[16/11] object-cover" alt="Rocket prep">
+    </div>
+  </section>
+
+  <!-- CONTACTO (kept) -->
+  <section id="contacto" class="section max-w-4xl mx-auto px-6 pb-24">
+    <div class="text-center mb-12">
+      <div class="text-[#67f6ff] tracking-[3px] text-xs font-medium">ÚNETE A LA PRÓXIMA GENERACIÓN</div>
+      <h2 class="text-6xl font-semibold tracking-[-2.6px] mt-1">Contáctanos</h2>
+      <p class="text-slate-300 mt-3">Para talleres, convenios institucionales, conferencias o programas de tutoría.</p>
+    </div>
+    <form id="contact-form" class="glass-strong rounded-3xl p-9 md:p-12 border border-white/10">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div><label class="block text-xs tracking-widest text-slate-400 mb-1.5">NOMBRE COMPLETO</label><input type="text" required class="w-full px-5 py-4 rounded-2xl text-lg" placeholder="Tu nombre"></div>
+        <div><label class="block text-xs tracking-widest text-slate-400 mb-1.5">CORREO ELECTRÓNICO</label><input type="email" required class="w-full px-5 py-4 rounded-2xl text-lg" placeholder="correo@ejemplo.com"></div>
+        <div><label class="block text-xs tracking-widest text-slate-400 mb-1.5">TELÉFONO</label><input type="tel" class="w-full px-5 py-4 rounded-2xl text-lg" placeholder="+52 (667) 123 4567"></div>
+        <div><label class="block text-xs tracking-widest text-slate-400 mb-1.5">TIPO DE INTERÉS</label>
+          <select required class="w-full px-5 py-[17px] rounded-2xl text-lg">
+            <option value="">Selecciona una opción</option>
+            <option>Taller EZER SPACE WORKSHOP para niños o jóvenes</option>
+            <option>Convenio institucional con Centro de Ciencias / escuela</option>
+            <option>Conferencia o plática “Inteligencia Artificial en la Educación”</option>
+            <option>Tutorías / Prácticas profesionales para universitarios</option>
+            <option>Información sobre el simulador de vuelo educativo</option>
+            <option>Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt-6"><label class="block text-xs tracking-widest text-slate-400 mb-1.5">MENSAJE</label><textarea required rows="5" class="w-full px-5 py-4 rounded-3xl text-lg resize-y" placeholder="Cuéntanos más sobre tu interés o proyecto..."></textarea></div>
+      <button type="submit" class="btn-primary mt-8 w-full py-5 rounded-2xl text-base font-semibold tracking-wide">ENVIAR SOLICITUD</button>
+      <p class="text-center text-[10px] text-slate-500 mt-4">Tu información se manejará de forma confidencial. Nos pondremos en contacto a la brevedad.</p>
+    </form>
+  </section>
+
+  <!-- FOOTER (kept + icons + UTC) -->
+  <footer class="border-t border-white/10 bg-black/60">
+    <div class="max-w-7xl mx-auto px-6 pt-14 pb-12">
+      <div class="grid md:grid-cols-12 gap-y-12">
+        <div class="md:col-span-5">
+          <div class="flex items-center gap-3">
+            <img src="eea-logo.png" alt="EEA Logo" class="h-9 w-9">
+            <div class="font-semibold text-2xl tracking-[-0.6px]">EBEN EZER AVIATION</div>
+          </div>
+          <div class="mt-1 text-xs text-[#67f6ff] tracking-[2px]">DEPARTAMENTO DE INGENIERÍA AERONÁUTICA APLICADA</div>
+          <p class="mt-6 max-w-sm text-sm text-slate-300">Sinaloa 2030 — Semillero de Talento para la Industria Aeroespacial y la Economía del Conocimiento.</p>
+        </div>
+        <div class="md:col-span-3 text-sm">
+          <div class="font-medium tracking-widest text-xs mb-4 text-[#67f6ff]">ENLACES RÁPIDOS</div>
+          <div class="grid grid-cols-2 gap-y-1.5 text-slate-300">
+            <a href="#sobre-nosotros" class="footer-link">Sobre Nosotros</a>
+            <a href="#valores" class="footer-link">Nuestros Valores</a>
+            <a href="#mercado" class="footer-link">Mercado Aeroespacial</a>
+            <a href="#actividades" class="footer-link">Actividades STEAM</a>
+            <a href="#proyectos" class="footer-link">Proyectos</a>
+            <a href="#blog" class="footer-link">Blog</a>
+            <a href="#galeria" class="footer-link">Galería</a>
+            <a href="#contacto" class="footer-link">Contáctanos</a>
+          </div>
+        </div>
+        <div class="md:col-span-4 text-sm">
+          <div class="font-medium tracking-widest text-xs mb-4 text-[#67f6ff]">DATOS DE CONTACTO</div>
+          <div class="space-y-1 text-slate-300">
+            <div><span class="font-medium text-white">Eben Ezer Aviation S.A. de C.V.</span></div>
+            <div>Departamento de Ingeniería Aeronáutica Aplicada</div>
+            <div class="pt-2"><a href="mailto:haniel.fierros@ebenezeraviation.com" class="footer-link hover:underline">haniel.fierros@ebenezeraviation.com</a></div>
+            <div><a href="https://www.ebenezeraviation.com" target="_blank" class="footer-link hover:underline">www.ebenezeraviation.com</a></div>
+          </div>
+          <div class="mt-8">
+            <div class="font-medium tracking-widest text-xs mb-3 text-[#67f6ff]">REDES SOCIALES</div>
+            <div class="flex items-center gap-x-5 text-sm">
+              <a href="https://www.instagram.com/" target="_blank" rel="noopener" class="footer-link hover:text-[#67f6ff]">Instagram</a>
+              <a href="https://www.facebook.com/" target="_blank" rel="noopener" class="footer-link hover:text-[#67f6ff]">Facebook</a>
+              <a href="https://x.com/" target="_blank" rel="noopener" class="footer-link hover:text-[#67f6ff]">X</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-14 pt-8 border-t border-white/10 flex flex-col md:flex-row md:items-center gap-x-6 gap-y-2 text-xs text-slate-400">
+        <div>© 2026 Eben Ezer Aviation S.A. de C.V. Todos los derechos reservados.</div>
+        <div class="flex-1 h-px bg-white/10 hidden md:block"></div>
+        <div class="flex items-center gap-x-5">
+          <a href="https://www.nasa.gov/stem" target="_blank" class="footer-link">NASA Learning Resources</a>
+          <a href="https://www.spacex.com" target="_blank" class="footer-link">SpaceX</a>
+          <span id="utc-clock" class="font-mono text-[#67f6ff]"></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LIGHTBOX + DOMINIUS MODAL (kept) -->
+  <div id="lightbox" class="hidden fixed inset-0 z-[200] bg-black/95 items-center justify-center p-4">
+    <button id="lightbox-close" class="absolute top-6 right-6 text-white/70 hover:text-white z-[210]"><svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25" d="M6 18L18 6M6 6l12 12" /></svg></button>
+    <div class="max-w-[96vw] max-h-[92vh]"><img id="lightbox-img" class="max-h-[82vh] rounded-xl shadow-2xl" alt=""><div id="lightbox-caption" class="text-center text-xs tracking-widest text-white/60 mt-4"></div></div>
+  </div>
+
+  <div id="dominius-modal" class="hidden fixed inset-0 z-[150] items-center justify-center bg-black/90 p-4">
+    <div class="glass-strong w-full max-w-md rounded-3xl border border-white/10 overflow-hidden">
+      <div class="px-8 pt-8 pb-6">
+        <div class="uppercase tracking-[3px] text-xs text-[#f97316] mb-1">ÁREA DE ACCESO CONTROLADO</div>
+        <h3 class="text-3xl font-semibold tracking-tight">Hablar con Dominius</h3>
+        <p class="mt-2 text-sm text-[#94a3b8]">Astronauta Virtual • Eben Ezer Aviation</p>
+        <div class="mt-7">
+          <label class="block text-xs tracking-widest text-[#94a3b8] mb-2">CONTRASEÑA (CASE-SENSITIVE)</label>
+          <input id="dominius-pass" type="password" class="w-full px-5 py-4 rounded-2xl text-lg bg-black/40 border border-white/20 focus:border-[#f97316]" placeholder="Ingresa la contraseña">
+          <div id="dominius-error" class="hidden mt-2 text-sm text-[#ef4444]"></div>
+        </div>
+      </div>
+      <div class="px-8 py-6 bg-black/40 flex gap-3 border-t border-white/10">
+        <button id="dominius-cancel" class="flex-1 btn-secondary py-3.5 rounded-2xl text-sm">Cancelar</button>
+        <button id="dominius-submit" class="flex-1 btn-primary py-3.5 rounded-2xl text-sm font-semibold">ACCEDER</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="three-earth.js"></script>
+  <script src="main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      tailwind.config = { theme: { extend: { fontFamily: { display: ['Space Grotesk', 'Inter', 'system-ui', 'sans-serif'] } } } };
+    });
+    function updateUTC() {
+      const el = document.getElementById('utc-clock'); if (!el) return;
+      const d = new Date(); const h=String(d.getUTCHours()).padStart(2,'0'); const m=String(d.getUTCMinutes()).padStart(2,'0'); const s=String(d.getUTCSeconds()).padStart(2,'0');
+      el.textContent = `UTC ${h}:${m}:${s} Z`;
+    }
+    setInterval(updateUTC, 1000); updateUTC();
+  </script>
+</body>
+</html>
